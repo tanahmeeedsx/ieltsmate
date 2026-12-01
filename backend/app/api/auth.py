@@ -45,3 +45,5 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
 
     return new_user
+from app.core.security import verify_password, create_access_token
+from app.schemas.user import UserLogin

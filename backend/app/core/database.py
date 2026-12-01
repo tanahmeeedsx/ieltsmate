@@ -5,6 +5,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     DB_USER: str
+    JWT_SECRET_KEY: str
+    JWT_ALGORITHM: str = "HS256"
     DB_PASSWORD: str
     DB_HOST: str
     DB_PORT: int
