@@ -6,6 +6,7 @@ from sqlalchemy import pool
 
 from app.core.database import Base, engine
 from app.models.user import User
+from app.models.password_reset import PasswordResetToken
 
 
 config = context.config

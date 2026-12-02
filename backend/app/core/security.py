@@ -1,5 +1,7 @@
 
 from datetime import datetime, timedelta, timezone
+import secrets
+import hashlib
 
 import jwt
 from pwdlib import PasswordHash
@@ -38,4 +40,16 @@ def decode_access_token(token: str) -> dict:
         settings.JWT_SECRET_KEY,
         algorithms=[settings.JWT_ALGORITHM],
     )
+
+
+def generate_password_reset_token() -> str:
+    return secrets.token_urlsafe(48)
+
+
+def hash_reset_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_password_reset_expiry() -> datetime:
+    return datetime.now(timezone.utc) + timedelta(minutes=15)
 

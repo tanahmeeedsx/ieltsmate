@@ -1,8 +1,11 @@
 
+import logging
+from datetime import datetime, timezone
+
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-import jwt
 
 from app.core.database import SessionLocal
 from app.core.security import (
@@ -10,16 +13,24 @@ from app.core.security import (
     verify_password,
     create_access_token,
     decode_access_token,
+    generate_password_reset_token,
+    hash_reset_token,
+    create_password_reset_expiry,
 )
 from app.models.user import User
+from app.models.password_reset import PasswordResetToken
 from app.schemas.user import (
     UserCreate,
     UserResponse,
     UserLogin,
     UserUpdate,
     UserPasswordUpdate,
+    ForgotPasswordRequest,
+    PasswordResetRequest,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -162,4 +173,95 @@ def change_password(
     db.commit()
 
     return {"message": "Password changed successfully"}
+
+
+@router.post("/forgot-password")
+def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(
+        User.email == request.email
+    ).first()
+
+    if user:
+        reset_token = generate_password_reset_token()
+
+        db.query(PasswordResetToken).filter(
+            PasswordResetToken.user_id == user.id
+        ).delete(synchronize_session=False)
+
+        reset_record = PasswordResetToken(
+            user_id=user.id,
+            token_hash=hash_reset_token(reset_token),
+            expires_at=create_password_reset_expiry(),
+        )
+
+        db.add(reset_record)
+        db.commit()
+
+        # DEVELOPMENT ONLY: Replace this with an email service.
+        logger.warning(
+            "Development password reset token for %s: %s",
+            user.email,
+            reset_token,
+        )
+
+    return {
+        "message": (
+            "If the email is registered, "
+            "a password reset link will be sent."
+        )
+    }
+
+
+@router.post("/reset-password")
+def reset_password(
+    request: PasswordResetRequest,
+    db: Session = Depends(get_db),
+):
+    token_hash = hash_reset_token(request.token)
+
+    reset_record = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == token_hash
+    ).first()
+
+    if reset_record is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset token",
+        )
+
+    if reset_record.expires_at <= datetime.now(timezone.utc):
+        db.delete(reset_record)
+        db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset token",
+        )
+
+    user = db.query(User).filter(
+        User.id == reset_record.user_id
+    ).first()
+
+    if user is None:
+        db.delete(reset_record)
+        db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset token",
+        )
+
+    user.hashed_password = hash_password(request.new_password)
+
+    # Remove all reset tokens for this user after successful reset.
+    db.query(PasswordResetToken).filter(
+        PasswordResetToken.user_id == user.id
+    ).delete(synchronize_session=False)
+
+    db.commit()
+
+    return {"message": "Password reset successfully"}
 

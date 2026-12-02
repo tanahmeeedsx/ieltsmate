@@ -35,3 +35,12 @@ class UserPasswordUpdate(BaseModel):
             raise ValueError("New password must be different")
         return self
 
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetRequest(BaseModel):
+    token: str = Field(min_length=32, max_length=512)
+    new_password: str = Field(min_length=8, max_length=128)
+
