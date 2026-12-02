@@ -12,7 +12,7 @@ from app.core.security import (
     decode_access_token,
 )
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, UserLogin
+from app.schemas.user import UserCreate, UserResponse, UserLogin, UserUpdate
 
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -117,5 +117,19 @@ def login_user(
 def get_my_profile(
     current_user: User = Depends(get_current_user),
 ):
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_my_profile(
+    user_data: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    current_user.full_name = user_data.full_name
+
+    db.commit()
+    db.refresh(current_user)
+
     return current_user
 
