@@ -12,7 +12,13 @@ from app.core.security import (
     decode_access_token,
 )
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, UserLogin, UserUpdate
+from app.schemas.user import (
+    UserCreate,
+    UserResponse,
+    UserLogin,
+    UserUpdate,
+    UserPasswordUpdate,
+)
 
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -132,4 +138,28 @@ def update_my_profile(
     db.refresh(current_user)
 
     return current_user
+
+
+@router.patch("/change-password")
+def change_password(
+    password_data: UserPasswordUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(
+        password_data.current_password,
+        current_user.hashed_password,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        )
+
+    current_user.hashed_password = hash_password(
+        password_data.new_password
+    )
+
+    db.commit()
+
+    return {"message": "Password changed successfully"}
 
