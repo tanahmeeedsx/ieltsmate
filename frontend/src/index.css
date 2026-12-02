@@ -1,0 +1,123 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Manrope", sans-serif;
+
+  --color-ink: #101C25;
+  --color-ink-soft: #192A35;
+  --color-mint: #B8F28B;
+  --color-mint-dark: #8EDB65;
+  --color-paper: #F5F5EF;
+  --color-muted: #8B989A;
+  --color-line: #E4E8DF;
+}
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #101C25;
+  background: #F5F5EF;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #B8F28B;
+  color: #101C25;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Dark theme */
+html.dark {
+  color-scheme: dark;
+  background: #101A21;
+}
+
+html.dark body {
+  background: #101A21;
+  color: #EAF1EB;
+}
+
+html.dark .bg-paper {
+  background-color: #101A21;
+}
+
+html.dark .text-ink {
+  color: #EAF1EB;
+}
+
+html.dark .text-muted {
+  color: #9BAAA7;
+}
+
+/* Surfaces */
+html.dark [class~="bg-white"],
+html.dark [class~="bg-[#FBFCF8]"] {
+  background-color: #192832;
+}
+
+html.dark [class~="bg-[#F0F3EC]"],
+html.dark [class~="bg-[#F0F1EC]"],
+html.dark [class~="bg-[#F1F2EC]"] {
+  background-color: #263740;
+}
+
+/* Borders */
+html.dark [class~="border-[#E7EAE2]"],
+html.dark [class~="border-[#E4E8DF]"] {
+  border-color: #30414A;
+}
+
+/* Secondary text */
+html.dark [class~="text-[#74817E]"],
+html.dark [class~="text-[#9AA5A0]"],
+html.dark [class~="text-[#64755B]"] {
+  color: #A5B5AE;
+}
+
+/* Small UI details */
+html.dark [class~="text-[#86A873]"] {
+  color: #A6D68A;
+}
+
+html.dark [class~="bg-[#EDF0E9]"],
+html.dark [class~="bg-[#F0F7EC]"] {
+  background-color: #293D35;
+}
+
+html.dark [class~="border-[#A7C994]"] {
+  border-color: #668D58;
+}
+
+html.dark ::selection {
+  background: #B8F28B;
+  color: #101C25;
+}
+
