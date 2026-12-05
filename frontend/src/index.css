@@ -3,6 +3,9 @@
 
 @import "tailwindcss";
 
+/* Dark mode will ONLY activate through html.dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Manrope", sans-serif;
@@ -24,6 +27,7 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
 }
 
 * {
@@ -34,6 +38,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #F5F5EF;
+  color: #101C25;
 }
 
 button,
@@ -57,7 +63,7 @@ a {
 }
 
 /* =========================================
-   DARK MODE — GLOBAL THEME
+   DARK MODE
 ========================================= */
 
 html.dark {
@@ -73,7 +79,7 @@ html.dark body {
   color: #EAF1EB;
 }
 
-/* Main backgrounds, including translucent header */
+/* Main backgrounds */
 
 html.dark [class~="bg-paper"],
 html.dark [class*="bg-paper/"] {
@@ -94,7 +100,7 @@ html.dark [class~="bg-[#EDF0E9]"] {
   background-color: #263740;
 }
 
-/* Green accent surfaces */
+/* Green surfaces */
 
 html.dark [class~="bg-[#F0F7EC]"] {
   background-color: #293D35;
@@ -104,7 +110,7 @@ html.dark [class~="bg-[#EAF1E5]"] {
   background-color: #263A32;
 }
 
-/* Warm accent surface */
+/* Warm surfaces */
 
 html.dark [class~="bg-[#FFF1D9]"] {
   background-color: #493927;
