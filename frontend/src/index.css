@@ -3,48 +3,74 @@
 
 @import "tailwindcss";
 
-/* Dark mode will ONLY activate through html.dark */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Manrope", sans-serif;
 
-  --color-ink: #101C25;
-  --color-ink-soft: #192A35;
-  --color-mint: #B8F28B;
-  --color-mint-dark: #8EDB65;
-  --color-paper: #F5F5EF;
-  --color-muted: #8B989A;
-  --color-line: #E4E8DF;
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-mint: var(--accent);
+  --color-paper: var(--app-bg);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border-color);
 }
 
 :root {
-  font-family: "DM Sans", sans-serif;
-  color: #101C25;
-  background: #F5F5EF;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
+
+  --app-bg: #F0F8FF;
+  --surface: #FFFFFF;
+  --surface-secondary: #E5F2FF;
+  --text-primary: #123B70;
+  --text-secondary: #31577F;
+  --text-muted: #64809D;
+  --border-color: #D5E6F5;
+  --accent: #168BEB;
+  --accent-soft: #DCEEFF;
+
+  font-family: "DM Sans", sans-serif;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --app-bg: #081629;
+  --surface: #10243D;
+  --surface-secondary: #193858;
+  --text-primary: #EAF5FF;
+  --text-secondary: #C0D9F0;
+  --text-muted: #91ABC5;
+  --border-color: #294764;
+  --accent: #38BDF8;
+  --accent-soft: #193858;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #F5F5EF;
-  color: #101C25;
+  background: var(--app-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -58,118 +84,59 @@ a {
 }
 
 ::selection {
-  background: #B8F28B;
-  color: #101C25;
+  background: var(--accent);
+  color: #FFFFFF;
 }
 
-/* =========================================
-   DARK MODE
-========================================= */
-
-html.dark {
-  color-scheme: dark;
-  --color-paper: #101A21;
-  --color-muted: #9BAAA7;
-  --color-line: #30414A;
-  background: #101A21;
+.text-ink {
+  color: var(--text-primary);
 }
 
-html.dark body {
-  background: #101A21;
-  color: #EAF1EB;
+.text-muted {
+  color: var(--text-muted);
 }
 
-/* Main backgrounds */
-
-html.dark [class~="bg-paper"],
-html.dark [class*="bg-paper/"] {
-  background-color: #101A21;
+.bg-paper {
+  background-color: var(--app-bg);
 }
 
-html.dark [class~="bg-white"],
-html.dark [class~="bg-[#FBFCF8]"] {
-  background-color: #192832;
+.bg-ink {
+  background-color: var(--text-primary);
 }
 
-/* Secondary surfaces */
-
-html.dark [class~="bg-[#F0F3EC]"],
-html.dark [class~="bg-[#F0F1EC]"],
-html.dark [class~="bg-[#F1F2EC]"],
-html.dark [class~="bg-[#EDF0E9]"] {
-  background-color: #263740;
+.bg-mint {
+  background-color: var(--accent);
 }
 
-/* Green surfaces */
-
-html.dark [class~="bg-[#F0F7EC]"] {
-  background-color: #293D35;
+input,
+textarea,
+select {
+  color: var(--text-primary);
+  background-color: var(--surface);
+  border-color: var(--border-color);
 }
 
-html.dark [class~="bg-[#EAF1E5]"] {
-  background-color: #263A32;
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
-/* Warm surfaces */
-
-html.dark [class~="bg-[#FFF1D9]"] {
-  background-color: #493927;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* Borders */
-
-html.dark [class~="border-[#E7EAE2]"],
-html.dark [class~="border-[#E4E8DF]"] {
-  border-color: #30414A;
-}
-
-html.dark [class~="border-[#A7C994]"] {
-  border-color: #668D58;
-}
-
-/* Main text */
-
-html.dark .text-ink {
-  color: #EAF1EB;
-}
-
-html.dark .text-muted {
-  color: #A5B5AE;
-}
-
-/* Secondary text */
-
-html.dark [class~="text-[#74817E]"],
-html.dark [class~="text-[#9AA5A0]"],
-html.dark [class~="text-[#64755B]"] {
-  color: #A5B5AE;
-}
-
-/* Green text */
-
-html.dark [class~="text-[#86A873]"] {
-  color: #A6D68A;
-}
-
-html.dark [class~="text-[#67934D]"],
-html.dark [class~="text-[#5D9D3E]"] {
-  color: #B8F28B;
-}
-
-/* Hover states */
-
-html.dark [class~="hover:bg-[#F0F3EC]"]:hover {
-  background-color: #263740;
-}
-
-html.dark [class~="hover:text-ink"]:hover {
-  color: #EAF1EB;
-}
-
-/* Selection */
-
-html.dark ::selection {
-  background: #B8F28B;
-  color: #101C25;
+html,
+body,
+button,
+a,
+input,
+textarea,
+select {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 

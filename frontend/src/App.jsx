@@ -1,5 +1,5 @@
 
-import { useNavigate, useLocation, Routes, Route, NavLink } from "react-router-dom";
+import { Routes, Route, NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Sparkles,
-  Clock3,
   Construction,
 } from "lucide-react";
 
@@ -25,67 +24,6 @@ const navigation = [
   { label: "Achievements", path: "/achievements", icon: Trophy },
   { label: "Study planner", path: "/planner", icon: CalendarDays },
 ];
-
-function AppSidebar() {
-  return (
-    <aside className="fixed inset-y-0 left-0 hidden w-[250px] flex-col border-r border-[#E4E8DF] bg-[#FBFCF8] px-6 py-7 dark:border-white/10 dark:bg-[#192832] lg:flex">
-      <NavLink to="/" className="mb-12 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-ink text-mint">
-          <AudioLines size={22} />
-        </div>
-        <div>
-          <p className="font-display text-[19px] font-extrabold tracking-tight">
-            ieltsmate<span className="text-[#83C95B]">.</span>
-          </p>
-          <p className="text-[10px] font-semibold uppercase tracking-[2px] text-muted">
-            Your learning space
-          </p>
-        </div>
-      </NavLink>
-
-      <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-muted">
-        Workspace
-      </p>
-
-      <nav className="space-y-1">
-        {navigation.map(({ label, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${
-                isActive
-                  ? "bg-ink text-white shadow-lg shadow-ink/10"
-                  : "text-[#74817E] hover:bg-[#F0F3EC] hover:text-ink dark:text-[#A5B5AE] dark:hover:bg-white/5"
-              }`
-            }
-          >
-            <Icon size={18} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="mt-auto">
-        <div className="rounded-2xl bg-ink p-4 text-white">
-          <Sparkles className="mb-4 text-mint" size={20} />
-          <p className="font-display text-sm font-bold">
-            A little progress every day.
-          </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-white/50">
-            Your future band score is built one session at a time.
-          </p>
-        </div>
-
-        <button className="mt-5 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold text-muted hover:bg-[#F0F3EC]">
-          <Settings2 size={18} />
-          Settings
-        </button>
-      </div>
-    </aside>
-  );
-}
 
 const pageContent = {
   "/learning": {
@@ -150,77 +88,197 @@ const pageContent = {
   },
 };
 
+const cardClass =
+  "rounded-2xl border border-[var(--border-color)] bg-[var(--surface)]";
+
+function AppSidebar() {
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] flex-col border-r border-[var(--border-color)] bg-[var(--surface)] px-5 py-7 lg:flex">
+      <NavLink to="/" className="mb-12 flex items-center gap-3 px-2">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#168BEB] text-white">
+          <AudioLines size={23} />
+        </div>
+
+        <div>
+          <p className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            ieltsmate<span className="text-[#168BEB]">.</span>
+          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+            Your learning space
+          </p>
+        </div>
+      </NavLink>
+
+      <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[2px] text-[var(--text-muted)]">
+        Workspace
+      </p>
+
+      <nav className="space-y-1">
+        {navigation.map(({ label, path, icon: Icon }) => (
+          <NavLink
+            key={path}
+            to={path}
+            end={path === "/"}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${
+                isActive
+                  ? "bg-[#168BEB] text-white shadow-md shadow-blue-500/20"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+              }`
+            }
+          >
+            <Icon size={18} />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="mt-auto">
+        <div className="rounded-2xl bg-[#123B70] p-4 text-white dark:bg-[#193858]">
+          <Sparkles className="mb-4 text-[#7DD3FC]" size={20} />
+          <p className="font-display text-sm font-bold">
+            A little progress every day.
+          </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-blue-100">
+            Your future band score is built one session at a time.
+          </p>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full w-[72%] rounded-full bg-[#38BDF8]" />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="mt-5 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <Settings2 size={18} />
+          Settings
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 function WorkspacePage({ page }) {
   const Icon = page.icon;
 
   return (
-    <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-9">
-      <div className="mb-8">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[2px] text-[#86A873]">
+    <div className="mx-auto max-w-[1100px] px-5 py-9 sm:px-9">
+      <section className="mb-8">
+        <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[2px] text-[#168BEB] dark:text-[#7DD3FC]">
+          <Sparkles size={13} />
           {page.eyebrow}
         </p>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {page.title}<span className="text-[#91C96D]">.</span>
+
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          {page.title}
+          <span className="text-[#168BEB]">.</span>
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
           {page.description}
         </p>
-      </div>
+      </section>
 
-      <div className="mb-7 rounded-[24px] bg-ink p-7 text-white sm:p-9">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-mint">
-            <Icon size={24} />
+      <section className="mb-8 overflow-hidden rounded-3xl bg-[#123B70] p-7 text-white sm:p-9 dark:bg-[#10243D]">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#7DD3FC]">
+              <Icon size={27} />
+            </div>
+
+            <div>
+              <p className="font-display text-xl font-extrabold">
+                {page.title}
+              </p>
+              <p className="mt-1 text-xs text-blue-100">
+                Your IELTSMate workspace
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="font-display text-lg font-bold">{page.title}</p>
-            <p className="text-xs text-white/50">Your IELTSMate workspace</p>
-          </div>
+
+          <span className="w-fit rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#7DD3FC]">
+            Coming soon
+          </span>
         </div>
-        <p className="mt-6 max-w-lg text-sm leading-relaxed text-white/65">
+
+        <p className="mt-7 max-w-xl text-sm leading-relaxed text-blue-100">
           Your learning experience is being prepared. This workspace is the
           foundation for your upcoming lessons, practice tools and progress tracking.
         </p>
-        <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-mint">
+
+        <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-[#7DD3FC]">
           <Construction size={15} />
           Workspace setup in progress
         </div>
-      </div>
+      </section>
 
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg font-extrabold">Explore your workspace</h2>
-        <span className="text-[10px] font-semibold text-muted">COMING NEXT</span>
-      </div>
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[2px] text-[#168BEB] dark:text-[#7DD3FC]">
+              YOUR WORKSPACE
+            </p>
+            <h2 className="mt-1 font-display text-xl font-extrabold text-[var(--text-primary)]">
+              Explore your workspace
+            </h2>
+          </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {page.cards.map(([title, description], index) => (
-          <article
-            key={title}
-            className="rounded-2xl border border-[#E4E8DF] bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#192832]"
-          >
-            <div className="mb-5 flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF1E5] text-ink dark:bg-[#293D35] dark:text-mint">
-                <Icon size={18} />
-              </span>
-              <span className="text-[10px] font-semibold text-muted">
-                0{index + 1}
-              </span>
-            </div>
-            <h3 className="font-display text-base font-extrabold">{title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-muted">{description}</p>
-          </article>
-        ))}
-      </div>
+          <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Coming next
+          </span>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {page.cards.map(([title, description], index) => (
+            <article
+              key={title}
+              className={`${cardClass} p-5 transition hover:-translate-y-1 hover:border-[#168BEB] hover:shadow-lg hover:shadow-blue-500/5`}
+            >
+              <div className="mb-5 flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[#168BEB] dark:text-[#7DD3FC]">
+                  <Icon size={19} />
+                </span>
+
+                <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+                  0{index + 1}
+                </span>
+              </div>
+
+              <h3 className="font-display text-base font-extrabold text-[var(--text-primary)]">
+                {title}
+              </h3>
+
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {description}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <footer className="mt-10 border-t border-[var(--border-color)] py-6 text-[10px] text-[var(--text-muted)]">
+        IELTSMate · Your learning space
+      </footer>
     </div>
   );
 }
 
 function NotFound() {
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-5 text-center">
-      <h1 className="font-display text-6xl font-extrabold">404</h1>
-      <p className="mt-3 text-sm text-muted">This page doesn't exist.</p>
-      <NavLink to="/" className="mt-6 flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-xs font-bold text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--app-bg)] px-5 text-center">
+      <h1 className="font-display text-6xl font-extrabold text-[var(--text-primary)]">
+        404
+      </h1>
+
+      <p className="mt-3 text-sm text-[var(--text-secondary)]">
+        This page doesn't exist.
+      </p>
+
+      <NavLink
+        to="/"
+        className="mt-6 flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#0876CE]"
+      >
         <ArrowLeft size={15} />
         Back to overview
       </NavLink>
@@ -229,63 +287,46 @@ function NotFound() {
 }
 
 export default function App() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  function handleDashboardNavigation(event) {
-    if (location.pathname !== "/") return;
-
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    const label = button.innerText.trim();
-
-    const destinations = {
-      "Overview": "/",
-      "My learning": "/learning",
-      "Practice tests": "/practice",
-      "AI speaking": "/speaking",
-      "Achievements": "/achievements",
-      "Study planner": "/planner",
-    };
-
-    if (destinations[label]) {
-      navigate(destinations[label]);
-    }
-  }
-
   return (
-    <div onClickCapture={handleDashboardNavigation}>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
 
-        {Object.entries(pageContent).map(([path, page]) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <div className="min-h-screen bg-paper text-ink dark:bg-[#101A21] dark:text-[#EAF1EB]">
-                <AppSidebar />
-                <main className="min-h-screen lg:ml-[250px]">
-                  <header className="flex h-[76px] items-center justify-between border-b border-[#E4E8DF] px-5 sm:px-9 dark:border-white/10">
-                    <div>
-                      <p className="text-[11px] text-muted">IELTSMate workspace</p>
-                      <p className="mt-1 text-sm font-bold">{page.title}</p>
-                    </div>
-                    <NavLink to="/" className="flex items-center gap-2 text-xs font-semibold text-muted hover:text-ink dark:hover:text-white">
-                      Overview <ArrowRight size={14} />
-                    </NavLink>
-                  </header>
-                  <WorkspacePage page={page} />
-                </main>
-              </div>
-            }
-          />
-        ))}
+      {Object.entries(pageContent).map(([path, page]) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <div className="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)]">
+              <AppSidebar />
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </div>
+              <main className="min-h-screen lg:ml-[250px]">
+                <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
+                  <div>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      IELTSMate workspace
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                      {page.title}
+                    </p>
+                  </div>
+
+                  <NavLink
+                    to="/"
+                    className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[#168BEB]"
+                  >
+                    Overview <ArrowRight size={14} />
+                  </NavLink>
+                </header>
+
+                <WorkspacePage page={page} />
+              </main>
+            </div>
+          }
+        />
+      ))}
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
