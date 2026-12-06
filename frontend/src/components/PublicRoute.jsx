@@ -1,0 +1,18 @@
+
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+export default function PublicRoute() {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--app-bg)]">
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--border-color)] border-t-[var(--accent)]" />
+      </div>
+    );
+  }
+
+  return isAuthenticated ? <Navigate to="/" replace /> : <Outlet />;
+}
+

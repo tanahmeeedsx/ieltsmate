@@ -1,13 +1,17 @@
 
 import logging
+import smtplib
+import ssl
 from datetime import datetime, timezone
+from email.message import EmailMessage
+from urllib.parse import quote
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
-from app.core.database import SessionLocal
+from app.core.database import SessionLocal, settings
 from app.core.security import (
     hash_password,
     verify_password,
@@ -43,6 +47,91 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def send_password_reset_email(email: str, reset_token: str):
+    """Send a password reset link through Gmail SMTP."""
+
+    if not all([
+        settings.SMTP_USERNAME,
+        settings.SMTP_PASSWORD,
+        settings.SMTP_FROM_EMAIL,
+    ]):
+        raise RuntimeError("SMTP configuration is incomplete")
+
+    reset_link = (
+        f"{settings.FRONTEND_URL.rstrip('/')}"
+        f"/reset-password?token={quote(reset_token)}"
+    )
+
+    message = EmailMessage()
+    message["Subject"] = "Reset your IELTSMate password"
+    message["From"] = settings.SMTP_FROM_EMAIL
+    message["To"] = email
+
+    message.set_content(
+        f"""Hello,
+
+We received a request to reset your IELTSMate password.
+
+Click the link below to reset your password:
+
+{reset_link}
+
+This link will expire automatically.
+
+If you did not request a password reset, you can ignore this email.
+
+Regards,
+IELTSMate Team
+"""
+    )
+
+    message.add_alternative(
+        f"""
+        <html>
+            <body style="font-family: Arial, sans-serif; color: #333;">
+                <h2>Reset your IELTSMate password</h2>
+                <p>We received a request to reset your password.</p>
+                <p>Click the button below to create a new password:</p>
+                <p>
+                    <a href="{reset_link}"
+                       style="background-color: #2563eb;
+                              color: white;
+                              padding: 12px 20px;
+                              text-decoration: none;
+                              border-radius: 6px;
+                              display: inline-block;">
+                        Reset Password
+                    </a>
+                </p>
+                <p>This link will expire automatically.</p>
+                <p>If you did not request a password reset,
+                   you can ignore this email.</p>
+                <p>Regards,<br>IELTSMate Team</p>
+            </body>
+        </html>
+        """,
+        subtype="html",
+    )
+
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(
+        settings.SMTP_HOST,
+        settings.SMTP_PORT,
+        timeout=20,
+    ) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+
+        server.login(
+            settings.SMTP_USERNAME,
+            settings.SMTP_PASSWORD,
+        )
+
+        server.send_message(message)
 
 
 def get_current_user(
@@ -200,12 +289,16 @@ def forgot_password(
         db.add(reset_record)
         db.commit()
 
-        # DEVELOPMENT ONLY: Replace this with an email service.
-        logger.warning(
-            "Development password reset token for %s: %s",
-            user.email,
-            reset_token,
-        )
+        try:
+            send_password_reset_email(
+                user.email,
+                reset_token,
+            )
+        except Exception:
+            logger.exception(
+                "Failed to send password reset email to %s",
+                user.email,
+            )
 
     return {
         "message": (
@@ -256,7 +349,6 @@ def reset_password(
 
     user.hashed_password = hash_password(request.new_password)
 
-    # Remove all reset tokens for this user after successful reset.
     db.query(PasswordResetToken).filter(
         PasswordResetToken.user_id == user.id
     ).delete(synchronize_session=False)

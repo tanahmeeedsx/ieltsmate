@@ -1,5 +1,5 @@
 
-import { Routes, Route, NavLink } from "react-router-dom";
+import { Routes, Route, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
@@ -12,9 +12,17 @@ import {
   ArrowRight,
   Sparkles,
   Construction,
+  LogOut,
 } from "lucide-react";
 
 import Dashboard from "./App.dashboard.backup.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import PublicRoute from "./components/PublicRoute.jsx";
+import { useAuth } from "./context/AuthContext";
 
 const navigation = [
   { label: "Overview", path: "/", icon: LayoutDashboard },
@@ -92,13 +100,20 @@ const cardClass =
   "rounded-2xl border border-[var(--border-color)] bg-[var(--surface)]";
 
 function AppSidebar() {
+  const { logout, user } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] flex-col border-r border-[var(--border-color)] bg-[var(--surface)] px-5 py-7 lg:flex">
       <NavLink to="/" className="mb-12 flex items-center gap-3 px-2">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#168BEB] text-white">
           <AudioLines size={23} />
         </div>
-
         <div>
           <p className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
             ieltsmate<span className="text-[#168BEB]">.</span>
@@ -147,12 +162,32 @@ function AppSidebar() {
           </div>
         </div>
 
+        {user && (
+          <div className="mt-5 border-b border-[var(--border-color)] px-3 pb-4">
+            <p className="truncate text-xs font-bold text-[var(--text-primary)]">
+              {user.full_name}
+            </p>
+            <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
+              {user.email}
+            </p>
+          </div>
+        )}
+
         <button
           type="button"
-          className="mt-5 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
+          className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
         >
           <Settings2 size={18} />
           Settings
+        </button>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-semibold text-red-500 transition hover:bg-red-500/10"
+        >
+          <LogOut size={18} />
+          Logout
         </button>
       </div>
     </aside>
@@ -169,12 +204,10 @@ function WorkspacePage({ page }) {
           <Sparkles size={13} />
           {page.eyebrow}
         </p>
-
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
           {page.title}
           <span className="text-[#168BEB]">.</span>
         </h1>
-
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
           {page.description}
         </p>
@@ -186,7 +219,6 @@ function WorkspacePage({ page }) {
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#7DD3FC]">
               <Icon size={27} />
             </div>
-
             <div>
               <p className="font-display text-xl font-extrabold">
                 {page.title}
@@ -196,7 +228,6 @@ function WorkspacePage({ page }) {
               </p>
             </div>
           </div>
-
           <span className="w-fit rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#7DD3FC]">
             Coming soon
           </span>
@@ -206,7 +237,6 @@ function WorkspacePage({ page }) {
           Your learning experience is being prepared. This workspace is the
           foundation for your upcoming lessons, practice tools and progress tracking.
         </p>
-
         <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-[#7DD3FC]">
           <Construction size={15} />
           Workspace setup in progress
@@ -223,7 +253,6 @@ function WorkspacePage({ page }) {
               Explore your workspace
             </h2>
           </div>
-
           <span className="rounded-full bg-[var(--surface-secondary)] px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
             Coming next
           </span>
@@ -239,16 +268,13 @@ function WorkspacePage({ page }) {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[#168BEB] dark:text-[#7DD3FC]">
                   <Icon size={19} />
                 </span>
-
                 <span className="text-[10px] font-semibold text-[var(--text-muted)]">
                   0{index + 1}
                 </span>
               </div>
-
               <h3 className="font-display text-base font-extrabold text-[var(--text-primary)]">
                 {title}
               </h3>
-
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {description}
               </p>
@@ -264,17 +290,50 @@ function WorkspacePage({ page }) {
   );
 }
 
+function WorkspaceLayout() {
+  return (
+    <div className="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)]">
+      <AppSidebar />
+      <main className="min-h-screen lg:ml-[250px]">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+function WorkspaceRoute({ page }) {
+  return (
+    <>
+      <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
+        <div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            IELTSMate workspace
+          </p>
+          <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+            {page.title}
+          </p>
+        </div>
+        <NavLink
+          to="/"
+          className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[#168BEB]"
+        >
+          Overview <ArrowRight size={14} />
+        </NavLink>
+      </header>
+      <WorkspacePage page={page} />
+    </>
+  );
+}
+
 function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--app-bg)] px-5 text-center">
       <h1 className="font-display text-6xl font-extrabold text-[var(--text-primary)]">
         404
       </h1>
-
       <p className="mt-3 text-sm text-[var(--text-secondary)]">
         This page doesn't exist.
       </p>
-
       <NavLink
         to="/"
         className="mt-6 flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#0876CE]"
@@ -289,41 +348,26 @@ function NotFound() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
+      <Route element={<PublicRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+      </Route>
 
-      {Object.entries(pageContent).map(([path, page]) => (
-        <Route
-          key={path}
-          path={path}
-          element={
-            <div className="min-h-screen bg-[var(--app-bg)] text-[var(--text-primary)]">
-              <AppSidebar />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<WorkspaceLayout />}>
+          <Route path="/" element={<Dashboard />} />
 
-              <main className="min-h-screen lg:ml-[250px]">
-                <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
-                  <div>
-                    <p className="text-[11px] text-[var(--text-muted)]">
-                      IELTSMate workspace
-                    </p>
-                    <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
-                      {page.title}
-                    </p>
-                  </div>
-
-                  <NavLink
-                    to="/"
-                    className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[#168BEB]"
-                  >
-                    Overview <ArrowRight size={14} />
-                  </NavLink>
-                </header>
-
-                <WorkspacePage page={page} />
-              </main>
-            </div>
-          }
-        />
-      ))}
+          {Object.entries(pageContent).map(([path, page]) => (
+            <Route
+              key={path}
+              path={path}
+              element={<WorkspaceRoute page={page} />}
+            />
+          ))}
+        </Route>
+      </Route>
 
       <Route path="*" element={<NotFound />} />
     </Routes>
