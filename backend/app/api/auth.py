@@ -1,4 +1,3 @@
-
 import logging
 import smtplib
 import ssl
@@ -325,7 +324,13 @@ def reset_password(
             detail="Invalid or expired reset token",
         )
 
-    if reset_record.expires_at <= datetime.now(timezone.utc):
+    # Handle timezone-naive datetimes returned by SQLite.
+    expires_at = reset_record.expires_at
+
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+
+    if expires_at <= datetime.now(timezone.utc):
         db.delete(reset_record)
         db.commit()
 
@@ -356,4 +361,3 @@ def reset_password(
     db.commit()
 
     return {"message": "Password reset successfully"}
-
