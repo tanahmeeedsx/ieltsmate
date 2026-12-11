@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from sqlalchemy import text
 
 from app.core.database import engine
@@ -24,6 +24,11 @@ def database_health():
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
+
         return {"database": "connected"}
+
     except Exception:
-        return {"database": "disconnected"}
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable",
+        )
