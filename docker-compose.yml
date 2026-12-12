@@ -28,7 +28,7 @@ services:
     env_file:
       - .env.docker
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -52,7 +52,7 @@ services:
     container_name: ieltsmate-frontend
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
     depends_on:
       backend:
         condition: service_healthy
