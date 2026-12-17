@@ -35,6 +35,48 @@ docker compose --env-file .env.docker logs --tail=100 postgres
 
 The backend health endpoint checks application liveness. The database health endpoint verifies a database connection. A healthy container alone does not prove that every user flow works; also smoke-test registration, login, and password reset in a non-production environment.
 
+## Diagnose a slow Docker host
+
+Run these read-only checks before stopping or removing anything:
+
+```bash
+# List every running container, including containers outside this project
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+
+# Show live CPU, memory, network and block-I/O usage per running container
+docker stats --no-stream
+
+# Show Docker disk usage
+docker system df
+
+# Check host memory, swap, disk space and load
+free -h
+swapon --show
+df -h
+uptime
+
+# Show the most CPU- and memory-intensive host processes
+ps aux --sort=-%cpu | head -15
+ps aux --sort=-%mem | head -15
+```
+
+Look for a container with sustained high CPU, unusually high memory use, or rapidly growing block I/O. Compare `docker stats` with host-level process and memory data; do not assume Docker is responsible until the measurements point to it.
+
+For this project only, inspect its containers with:
+
+```bash
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker top
+```
+
+If you need to pause IELTSMate after confirming it is the source of the load, stop only this Compose project:
+
+```bash
+docker compose --env-file .env.docker stop
+```
+
+This preserves the PostgreSQL volume. Avoid `docker system prune`, deleting containers or images indiscriminately, and especially `docker compose down -v` while diagnosing a performance issue. Do not kill unrelated host processes without identifying them first.
+
 ## Create a PostgreSQL backup
 
 Create the backup directory, then write a timestamped custom-format dump:
