@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "IELTSMate Dashboards"
+    orgId: 1
+    folder: "IELTSMate"
+    type: file
+    disableDeletion: true
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

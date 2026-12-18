@@ -229,6 +229,40 @@ These controls are a foundation, not a claim that the application is fully produ
 
 ---
 
+## Monitoring
+
+IELTSMate includes a local monitoring stack built with Prometheus, Grafana, and Node Exporter.
+
+### Monitoring services
+
+| Service | Local URL | Purpose |
+|---|---|---|
+| Grafana | http://localhost:3000 | Monitoring dashboards |
+| Prometheus | http://localhost:9090 | Metrics collection and querying |
+| Backend metrics | http://localhost:8001/metrics | Application metrics |
+| Node Exporter | Internal port `9100` | Host system metrics |
+
+### Grafana dashboard
+
+The provisioned **IELTSMate Monitoring** dashboard includes:
+
+- Total API requests
+- API request rate
+- API 5xx error rate
+- API response time (p95)
+- Server CPU usage
+- Server memory usage
+
+Prometheus scrapes the backend, Node Exporter, and itself at 15-second intervals. Local Prometheus data retention is configured for 7 days or 1 GB.
+
+### Scope and limitations
+
+The monitoring stack has been started and its targets and dashboard queries have been verified locally. This is a development monitoring setup, not a production observability deployment.
+
+Centralized logging, production alerting, and production monitoring infrastructure remain future work.
+
+---
+
 ## Roadmap
 
 - [x] Containerize frontend, backend, and PostgreSQL.
@@ -237,7 +271,8 @@ These controls are a foundation, not a claim that the application is fully produ
 - [x] Add backend tests, frontend tests, and CI.
 - [x] Apply initial container and Nginx security hardening.
 - [ ] Complete IELTS practice modules.
-- [ ] Add application monitoring and centralized logging.
+- [x] Add application metrics and monitoring dashboards with Prometheus and Grafana.
+- [ ] Add centralized logging.
 - [ ] Prepare production infrastructure and deployment automation.
 - [ ] Deploy to AWS after validating cost, security, and backup requirements.
 
