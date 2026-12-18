@@ -5,7 +5,6 @@ import IELTSPractice from "./IELTSPractice";
 describe("IELTSPractice", () => {
   beforeEach(() => {
     localStorage.clear();
-    window.speechSynthesis = { cancel: () => {}, speak: () => {} };
   });
 
   it("renders the listening sample and requires all answers before scoring", () => {
