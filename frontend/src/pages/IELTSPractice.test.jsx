@@ -41,7 +41,7 @@ describe("IELTSPractice", () => {
 
   it("opens speaking practice from the speaking tab", () => {
     render(<IELTSPractice initialSkill="Speaking" />);
-    expect(screen.getByRole("heading", { name: /speaking part 2/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /part 2 · cue card/i })).toBeInTheDocument();
     expect(screen.getByLabelText("Your speaking plan / reflection")).toBeInTheDocument();
   });
 });
