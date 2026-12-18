@@ -75,6 +75,7 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
     setSkill(next);
     setAnswers({});
     setRevealed(false);
+    setChecks({});
     setMessage("");
   }
 
