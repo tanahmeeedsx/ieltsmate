@@ -302,7 +302,21 @@ function WorkspaceLayout() {
   );
 }
 
-function SkillPracticeRoute() {\n  const { pathname } = useLocation();\n  const initialSkill = pathname === "/speaking" ? "Speaking" : "Listening";\n  return (\n    <>\n      <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">\n        <div><p className="text-[11px] text-[var(--text-muted)]">IELTSMate workspace</p><p className="mt-1 text-sm font-bold text-[var(--text-primary)]">Practice & learning</p></div>\n        <NavLink to="/" className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[#168BEB]">Overview →</NavLink>\n      </header>\n      <IELTSPractice initialSkill={initialSkill} />\n    </>\n  );\n}\n\nfunction WorkspaceRoute({ page }) {
+function SkillPracticeRoute() {
+  const { pathname } = useLocation();
+  const initialSkill = pathname === "/speaking" ? "Speaking" : "Listening";
+  return (
+    <>
+      <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
+        <div><p className="text-[11px] text-[var(--text-muted)]">IELTSMate workspace</p><p className="mt-1 text-sm font-bold text-[var(--text-primary)]">Practice & learning</p></div>
+        <NavLink to="/" className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[#168BEB]">Overview →</NavLink>
+      </header>
+      <IELTSPractice initialSkill={initialSkill} />
+    </>
+  );
+}
+
+function WorkspaceRoute({ page }) {
   return (
     <>
       <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
@@ -360,7 +374,11 @@ export default function App() {
         <Route element={<WorkspaceLayout />}>
           <Route path="/" element={<Dashboard />} />
 
-          <Route path="/learning" element={<SkillPracticeRoute />} />\n          <Route path="/practice" element={<SkillPracticeRoute />} />\n          <Route path="/speaking" element={<SkillPracticeRoute />} />\n\n          {Object.entries(pageContent).filter(([path]) => path === "/achievements" || path === "/planner").map(([path, page]) => (
+          <Route path="/learning" element={<SkillPracticeRoute />} />
+          <Route path="/practice" element={<SkillPracticeRoute />} />
+          <Route path="/speaking" element={<SkillPracticeRoute />} />
+
+          {Object.entries(pageContent).filter(([path]) => path === "/achievements" || path === "/planner").map(([path, page]) => (
             <Route
               key={path}
               path={path}
