@@ -1,5 +1,5 @@
 
-import { Routes, Route, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Routes, Route, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
@@ -20,6 +20,7 @@ import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
+import IELTSPractice from "./pages/IELTSPractice.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import PublicRoute from "./components/PublicRoute.jsx";
 import { useAuth } from "./context/AuthContext";
@@ -28,7 +29,7 @@ const navigation = [
   { label: "Overview", path: "/", icon: LayoutDashboard },
   { label: "My learning", path: "/learning", icon: BookOpen },
   { label: "Practice tests", path: "/practice", icon: Target },
-  { label: "AI speaking", path: "/speaking", icon: AudioLines },
+  { label: "Speaking practice", path: "/speaking", icon: AudioLines },
   { label: "Achievements", path: "/achievements", icon: Trophy },
   { label: "Study planner", path: "/planner", icon: CalendarDays },
 ];
@@ -301,7 +302,7 @@ function WorkspaceLayout() {
   );
 }
 
-function WorkspaceRoute({ page }) {
+function SkillPracticeRoute() {\n  const { pathname } = useLocation();\n  const initialSkill = pathname === "/speaking" ? "Speaking" : "Listening";\n  return (\n    <>\n      <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">\n        <div><p className="text-[11px] text-[var(--text-muted)]">IELTSMate workspace</p><p className="mt-1 text-sm font-bold text-[var(--text-primary)]">Practice & learning</p></div>\n        <NavLink to="/" className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[#168BEB]">Overview →</NavLink>\n      </header>\n      <IELTSPractice initialSkill={initialSkill} />\n    </>\n  );\n}\n\nfunction WorkspaceRoute({ page }) {
   return (
     <>
       <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-[var(--border-color)] bg-[var(--app-bg)]/90 px-5 backdrop-blur-xl sm:px-9">
@@ -359,7 +360,7 @@ export default function App() {
         <Route element={<WorkspaceLayout />}>
           <Route path="/" element={<Dashboard />} />
 
-          {Object.entries(pageContent).map(([path, page]) => (
+          <Route path="/learning" element={<SkillPracticeRoute />} />\n          <Route path="/practice" element={<SkillPracticeRoute />} />\n          <Route path="/speaking" element={<SkillPracticeRoute />} />\n\n          {Object.entries(pageContent).filter(([path]) => path === "/achievements" || path === "/planner").map(([path, page]) => (
             <Route
               key={path}
               path={path}
