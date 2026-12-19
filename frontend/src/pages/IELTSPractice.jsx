@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { evaluateSubmission } from "../services/evaluation";
+import AIEvaluationResult from "../components/AIEvaluationResult";
 import { Headphones, BookOpen, PenLine, Mic2, CheckCircle2, Clock3, Volume2, RotateCcw, Save, History, Target } from "lucide-react";
 
 const STORAGE_KEY = "ieltsmate_practice_v1";
@@ -62,6 +65,11 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
   const [checks, setChecks] = useState({});
   const [history, setHistory] = useState(loadHistory);
   const [message, setMessage] = useState("");
+  const [speakingTranscript, setSpeakingTranscript] = useState("");
+  const [evaluation, setEvaluation] = useState(null);
+  const [evaluating, setEvaluating] = useState(false);
+  const [evaluationError, setEvaluationError] = useState("");
+  const { token } = useAuth();
 
   useEffect(() => {
     setSkill(initialSkill);
@@ -77,6 +85,30 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
     setRevealed(false);
     setChecks({});
     setMessage("");
+    setEvaluation(null);
+    setEvaluationError("");
+  }
+
+  async function requestEvaluation(type, text) {
+    if (!token) {
+      setEvaluationError("Please log in to use AI evaluation.");
+      return;
+    }
+    setEvaluating(true);
+    setEvaluationError("");
+    setEvaluation(null);
+    try {
+      const result = await evaluateSubmission(token, {
+        evaluation_type: type,
+        prompt: type === "writing_task2" ? writingTask.prompt : speakingTask.prompt,
+        response: text,
+      });
+      setEvaluation(result);
+    } catch (error) {
+      setEvaluationError(error.message || "Evaluation failed. Please try again.");
+    } finally {
+      setEvaluating(false);
+    }
   }
 
   function saveAttempt(type, result, total, note = "") {
@@ -180,8 +212,13 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
             <textarea id="writing-response" value={writing} onChange={event => setWriting(event.target.value)} rows={16} placeholder="Write your essay here..." className="mt-4 w-full rounded-xl border border-[var(--border-color)] bg-[var(--app-bg)] p-4 text-sm leading-7 outline-none focus:border-[#168BEB]"/>
             <div className="mt-2 flex justify-between text-xs text-[var(--text-muted)]"><span>{writing.trim() ? writing.trim().split(/\s+/).length : 0} words</span><span>Saved only when you submit</span></div>
             <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] p-4"><p className="text-xs font-bold">Self-review checklist</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{["Clear position throughout","Each paragraph has one main idea","Examples support my points","Grammar and vocabulary are varied","Conclusion answers the question"].map(label => <label key={label} className="flex items-center gap-2 text-xs text-[var(--text-secondary)]"><input type="checkbox" checked={Boolean(checks[label])} onChange={e => setChecks(current => ({...current,[label]:e.target.checked}))}/>{label}</label>)}</div></div>
+            <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" disabled={!writing.trim()} onClick={() => saveAttempt("Writing", Object.values(checks).filter(Boolean).length, 5, writing.slice(0, 160))} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white disabled:opacity-40"><Save size={14}/> Save practice</button>
-            <p className="mt-3 text-[11px] text-[var(--text-muted)]">No AI scoring is provided. Use the checklist for self-assessment or ask a teacher for feedback.</p>
+            <button type="button" disabled={evaluating || writing.trim().split(/\s+/).filter(Boolean).length < 100} onClick={() => requestEvaluation("writing_task2", writing)} className="rounded-xl bg-[#087C55] px-5 py-3 text-xs font-bold text-white disabled:opacity-40">{evaluating ? "Evaluating..." : "Get AI feedback"}</button>
+            </div>
+            <p className="mt-3 text-[11px] text-[var(--text-muted)]">AI feedback is an estimated practice assessment, not an official IELTS score. Task 2 should contain at least 250 words.</p>
+            {evaluationError && <p role="alert" className="mt-3 text-xs text-red-500">{evaluationError}</p>}
+            {evaluation && <AIEvaluationResult result={evaluation}/>}
           </article>
         </section>
       )}
@@ -197,9 +234,15 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
           <article className="rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] p-6">
             <label htmlFor="speaking-notes" className="font-display text-lg font-extrabold">Your speaking plan / reflection</label>
             <textarea id="speaking-notes" value={speakingNotes} onChange={event => setSpeakingNotes(event.target.value)} rows={12} placeholder="Write key words, examples and phrases. Then practise speaking aloud..." className="mt-4 w-full rounded-xl border border-[var(--border-color)] bg-[var(--app-bg)] p-4 text-sm leading-7 outline-none focus:border-[#168BEB]"/>
+            <label htmlFor="speaking-transcript" className="mt-5 block font-display text-base font-extrabold">Speaking transcript for AI feedback</label>
+            <textarea id="speaking-transcript" value={speakingTranscript} onChange={event => setSpeakingTranscript(event.target.value)} rows={7} placeholder="Paste a transcript of your spoken answer here..." className="mt-3 w-full rounded-xl border border-[var(--border-color)] bg-[var(--app-bg)] p-4 text-sm leading-7 outline-none focus:border-[#168BEB]"/>
+            <p className="mt-2 text-xs text-[var(--text-muted)]">AI evaluates your transcript. Pronunciation cannot be assessed without audio.</p>
             <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] p-4"><p className="text-xs font-bold">Self-review checklist</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{["I spoke for 1–2 minutes","My answer had a clear structure","I used linking phrases naturally","I varied vocabulary and grammar","My pronunciation was understandable"].map(label => <label key={label} className="flex items-center gap-2 text-xs text-[var(--text-secondary)]"><input type="checkbox" checked={Boolean(checks[label])} onChange={e => setChecks(current => ({...current,[label]:e.target.checked}))}/>{label}</label>)}</div></div>
             <button type="button" disabled={!speakingNotes.trim()} onClick={() => saveAttempt("Speaking", Object.values(checks).filter(Boolean).length, 5, speakingNotes.slice(0,160))} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white disabled:opacity-40"><Save size={14}/> Save practice</button>
-            <p className="mt-3 text-[11px] text-[var(--text-muted)]">No recording or AI band score is generated. Practise aloud and review your performance honestly.</p>
+            <button type="button" disabled={evaluating || speakingTranscript.trim().split(/\s+/).filter(Boolean).length < 20} onClick={() => requestEvaluation("speaking", speakingTranscript)} className="mt-4 rounded-xl bg-[#087C55] px-5 py-3 text-xs font-bold text-white disabled:opacity-40">{evaluating ? "Evaluating..." : "Get AI speaking feedback"}</button>
+            {evaluationError && <p role="alert" className="mt-3 text-xs text-red-500">{evaluationError}</p>}
+            {evaluation && <AIEvaluationResult result={evaluation}/>}
+            <p className="mt-3 text-[11px] text-[var(--text-muted)]">Transcript-based practice estimate only; pronunciation is not assessed.</p>
           </article>
         </section>
       )}

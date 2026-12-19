@@ -6,6 +6,7 @@ from time import perf_counter
 
 from app.core.database import engine
 from app.api.auth import router as auth_router
+from app.api.evaluation import router as evaluation_router
 
 app = FastAPI(title="IELTSMate API")
 
@@ -53,6 +54,7 @@ async def prometheus_metrics_middleware(request: Request, call_next):
 
 
 app.include_router(auth_router)
+app.include_router(evaluation_router)
 
 
 @app.get("/")
