@@ -1,10 +1,9 @@
-from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import ValidationError
 
 from app.api.auth import get_current_user
 from app.schemas.evaluation import EvaluationRequest, EvaluationResponse
-from app.services.bedrock import evaluate_with_bedrock
+from app.services.groq import evaluate_with_groq, GroqAPIError
 
 router = APIRouter(prefix="/ai", tags=["AI Evaluation"])
 
@@ -15,7 +14,7 @@ def evaluate_submission(
     current_user=Depends(get_current_user),
 ):
     try:
-        result = evaluate_with_bedrock(
+        result = evaluate_with_groq(
             evaluation_type=payload.evaluation_type,
             prompt=payload.prompt,
             response=payload.response,
@@ -31,10 +30,10 @@ def evaluate_submission(
             **result,
         })
 
-    except (ClientError, BotoCoreError):
+    except GroqAPIError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AI evaluation is temporarily unavailable. Check AWS Bedrock access and credentials.",
+            detail="AI evaluation is temporarily unavailable. Please check the AI provider configuration.",
         )
     except (ValueError, KeyError, IndexError, TypeError, ValidationError):
         raise HTTPException(

@@ -52,9 +52,9 @@ def test_speaking_evaluation_success(client):
     token = get_token(client)
 
     with patch(
-        "app.api.evaluation.evaluate_with_bedrock",
+        "app.api.evaluation.evaluate_with_groq",
         return_value=VALID_RESULT.copy(),
-    ) as mock_bedrock:
+    ) as mock_groq:
         response = client.post(
             "/ai/evaluate",
             headers={"Authorization": f"Bearer {token}"},
@@ -68,14 +68,14 @@ def test_speaking_evaluation_success(client):
     assert response.status_code == 200
     assert response.json()["estimated_overall_band"] == 6.5
     assert response.json()["pronunciation_assessment"] == "Not assessed: transcript only"
-    mock_bedrock.assert_called_once()
+    mock_groq.assert_called_once()
 
 
 def test_writing_evaluation_success(client):
     token = get_token(client)
 
     with patch(
-        "app.api.evaluation.evaluate_with_bedrock",
+        "app.api.evaluation.evaluate_with_groq",
         return_value=VALID_RESULT.copy(),
     ):
         response = client.post(

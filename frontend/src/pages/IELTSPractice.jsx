@@ -111,8 +111,16 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
     }
   }
 
-  function saveAttempt(type, result, total, note = "") {
-    const item = { id: Date.now(), skill: type, result, total, note, createdAt: new Date().toISOString() };
+  function saveAttempt(type, result, total, note = "", transcript = "") {
+    const item = {
+      id: Date.now(),
+      skill: type,
+      result,
+      total,
+      note,
+      transcript,
+      createdAt: new Date().toISOString(),
+    };
     const next = [item, ...history].slice(0, 50);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setHistory(next);
@@ -238,7 +246,7 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
             <textarea id="speaking-transcript" value={speakingTranscript} onChange={event => setSpeakingTranscript(event.target.value)} rows={7} placeholder="Paste a transcript of your spoken answer here..." className="mt-3 w-full rounded-xl border border-[var(--border-color)] bg-[var(--app-bg)] p-4 text-sm leading-7 outline-none focus:border-[#168BEB]"/>
             <p className="mt-2 text-xs text-[var(--text-muted)]">AI evaluates your transcript. Pronunciation cannot be assessed without audio.</p>
             <div className="mt-5 rounded-xl bg-[var(--surface-secondary)] p-4"><p className="text-xs font-bold">Self-review checklist</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{["I spoke for 1–2 minutes","My answer had a clear structure","I used linking phrases naturally","I varied vocabulary and grammar","My pronunciation was understandable"].map(label => <label key={label} className="flex items-center gap-2 text-xs text-[var(--text-secondary)]"><input type="checkbox" checked={Boolean(checks[label])} onChange={e => setChecks(current => ({...current,[label]:e.target.checked}))}/>{label}</label>)}</div></div>
-            <button type="button" disabled={!speakingNotes.trim()} onClick={() => saveAttempt("Speaking", Object.values(checks).filter(Boolean).length, 5, speakingNotes.slice(0,160))} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white disabled:opacity-40"><Save size={14}/> Save practice</button>
+            <button type="button" disabled={!speakingNotes.trim() && !speakingTranscript.trim()} onClick={() => saveAttempt("Speaking", Object.values(checks).filter(Boolean).length, 5, speakingNotes.slice(0,160), speakingTranscript)} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#168BEB] px-5 py-3 text-xs font-bold text-white disabled:opacity-40"><Save size={14}/> Save practice</button>
             <button type="button" disabled={evaluating || speakingTranscript.trim().split(/\s+/).filter(Boolean).length < 20} onClick={() => requestEvaluation("speaking", speakingTranscript)} className="mt-4 rounded-xl bg-[#087C55] px-5 py-3 text-xs font-bold text-white disabled:opacity-40">{evaluating ? "Evaluating..." : "Get AI speaking feedback"}</button>
             {evaluationError && <p role="alert" className="mt-3 text-xs text-red-500">{evaluationError}</p>}
             {evaluation && <AIEvaluationResult result={evaluation}/>}
@@ -251,7 +259,7 @@ export default function IELTSPractice({ initialSkill = "Listening" }) {
 
       <section className="mt-8 rounded-2xl border border-[var(--border-color)] bg-[var(--surface)] p-5 sm:p-6">
         <div className="mb-4 flex items-center gap-2"><History size={17} className="text-[#168BEB]"/><h2 className="font-display text-lg font-extrabold">Recent practice</h2></div>
-        {history.length === 0 ? <p className="text-xs text-[var(--text-muted)]">No saved sessions yet. Complete a practice activity to see it here.</p> : <div className="divide-y divide-[var(--border-color)]">{history.slice(0,8).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><p className="text-sm font-bold">{item.skill}</p><p className="mt-1 text-[11px] text-[var(--text-muted)]">{item.note || "Practice session"} · {new Date(item.createdAt).toLocaleString()}</p></div><span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold">{item.result}/{item.total}</span></div>)}</div>}
+        {history.length === 0 ? <p className="text-xs text-[var(--text-muted)]">No saved sessions yet. Complete a practice activity to see it here.</p> : <div className="divide-y divide-[var(--border-color)]">{history.slice(0,8).map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><p className="text-sm font-bold">{item.skill}</p><p className="mt-1 text-[11px] text-[var(--text-muted)]">{item.note || "Practice session"} · {new Date(item.createdAt).toLocaleString()}</p>{item.transcript && <details className="mt-2 text-xs text-[var(--text-secondary)]"><summary className="cursor-pointer font-semibold">View saved speaking transcript</summary><p className="mt-2 whitespace-pre-wrap leading-relaxed">{item.transcript}</p></details>}</div><span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold">{item.result}/{item.total}</span></div>)}</div>}
       </section>
       <p className="mt-6 text-center text-[10px] leading-relaxed text-[var(--text-muted)]">Practice materials are illustrative. Scores and self-assessments are not official IELTS results.</p>
     </div>
