@@ -3,3 +3,8 @@
 __pycache__/
 *.py[cod]
 .env.docker
+
+# Environment secrets (all directories)
+**/.env
+**/.env.*
+!.env.example
