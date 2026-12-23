@@ -307,7 +307,7 @@ Create a private production environment file on the host. Never commit real valu
 
 At minimum, configure the variables listed in [Environment variables](#environment-variables). For production, use a strong database password, a long random JWT secret, restricted network access, HTTPS, backups, and a reviewed secret-management process.
 
-For the local runbook and database backup/restore instructions, see [docs/OPERATIONS.md](docs/OPERATIONS.md).
+For local setup, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). The [testing guide](docs/TESTING.md), [security guidance](docs/SECURITY.md), [release checklist](docs/RELEASE_CHECKLIST.md), [troubleshooting guide](docs/TROUBLESHOOTING.md), and [operations runbook](docs/OPERATIONS.md) cover the main development and operational workflows.
 
 ## Monitoring and observability
 
