@@ -431,6 +431,12 @@ docker compose --env-file .env.docker ps
 # Follow logs
 docker compose --env-file .env.docker logs -f
 
+# Stop running containers without removing them
+docker compose --env-file .env.docker stop
+
+# Start previously stopped containers
+docker compose --env-file .env.docker start
+
 # Stop services and preserve named volumes
 docker compose --env-file .env.docker down
 
