@@ -487,3 +487,19 @@ Never commit `.env.docker`, `.env.production`, API keys, app passwords, database
 IELTSMate is an independent learning and engineering project. AI feedback and estimated bands are for practice only and must not be represented as official IELTS scores. Practice content is original illustrative material and is not copied from official IELTS test papers.
 
 **Repository:** [github.com/tanahmeeedsx/ieltsmate](https://github.com/tanahmeeedsx/ieltsmate)
+
+## Project Completion
+
+IELTSMate's development and deployment validation are complete.
+
+- Built and tested the full-stack IELTS Academic practice platform.
+- Containerized the frontend and backend with Docker and Docker Compose.
+- Configured Nginx, PostgreSQL, Prometheus, and Grafana.
+- Validated the application on AWS EC2, including API and database health checks.
+- Published the project source and documentation to GitHub.
+
+### Infrastructure Cleanup
+
+The temporary AWS deployment was intentionally decommissioned after validation. The EC2 instance, ECR repositories, and temporary S3 buckets were deleted, along with the temporary deployment resources. The application is therefore not currently hosted on that AWS instance.
+
+The source code remains available in this repository for local setup and future deployment.
